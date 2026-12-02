@@ -11,11 +11,24 @@ const execFileAsync = promisify(execFile);
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
-const PYTHON_BIN = process.env.PYTHON_BIN || (process.platform === 'win32' ? 'python' : '.venv/bin/python');
+const PYTHON_BIN = process.env.PYTHON_BIN || (process.platform === 'win32' ? 'python' : 'python3');
 const TTS_WORKER = resolve(__dirname, 'tts', 'worker.py');
 
 // The browser textarea has no character cap. This is an adjustable HTTP payload
 // safety limit; set REQUEST_LIMIT to a larger value on a server with sufficient RAM.
+const allowedOrigins = new Set((process.env.ALLOWED_ORIGINS || '').split(',').map(value => value.trim()).filter(Boolean));
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && (allowedOrigins.has(origin) || origin === 'http://localhost:3000' || origin === 'http://127.0.0.1:3000')) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  }
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
+
 app.use(express.json({ limit: process.env.REQUEST_LIMIT || '100mb' }));
 app.use(express.static(join(__dirname, 'public')));
 
