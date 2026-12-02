@@ -1,5 +1,5 @@
 const languageInput = document.getElementById('language');
-const genderInput = document.getElementById('gender');
+const voiceInput = document.getElementById('voice');
 const emotionInput = document.getElementById('emotion');
 const narrationInput = document.getElementById('narration');
 const charCount = document.getElementById('charCount');
@@ -51,7 +51,7 @@ generateBtn.addEventListener('click', async () => {
       body: JSON.stringify({
         text,
         language: languageInput.value,
-        gender: genderInput.value,
+        voice: voiceInput.value,
         emotion: emotionInput.value
       })
     });
